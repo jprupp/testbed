@@ -75,5 +75,5 @@ structure, and a comment for each step that is not obvious.
   OS.
 - Format with `haskell-format` (ormolu, from jprupp/tools).
 - List long lines with
-  `git ls-files '*.hs' '*.yaml' '*.cabal' '*.md' | xargs grep -n '.\{120,\}'`
+  `git ls-files '*.hs' '*.yaml' '*.md' | xargs grep -n '.\{120,\}'`
   and fix each one that is code and not an exception.
