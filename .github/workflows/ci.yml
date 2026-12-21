@@ -20,9 +20,11 @@ jobs:
     uses: jprupp/tools/.github/workflows/haskell-stack.yml@master
     with:
       werror: true
+      test-timing: true
 
   docker:
     uses: jprupp/tools/.github/workflows/haskell-stack.yml@master
     with:
       werror: true
+      test-timing: true
       env: TESTBED_ENGINE=docker
