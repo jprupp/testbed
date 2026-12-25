@@ -98,6 +98,9 @@ module Testbed.Container.Flake
     fetches,
     pinned,
 
+    -- * Listing the volume
+    listInVolume,
+
     -- * Records of fetches
     readRecord,
     recordedPaths,
@@ -136,7 +139,7 @@ import System.FilePath ((</>))
 import System.IO (readFile')
 import System.IO.Unsafe (unsafePerformIO)
 import System.Posix.Process (getProcessID)
-import Testbed.Container.Command (engineStatus)
+import Testbed.Container.Command (engineStatus, engineWithin)
 import Testbed.Container.Image (Builds (..), FlakeProgram (..), Image (..), ensureImage, flakeBase)
 import Testbed.Container.Run (nextNumber, runLabel, runName, withLock, withNamedContainer)
 import Text.Printf (printf)
@@ -201,7 +204,10 @@ fetches = snd <$> readIORef fetched
 -- | The full path of a program of a flake in the store of 'nixVolume',
 -- fetched into it if this process has not done so yet, and no record of
 -- the machine says that it is there already (the head of the module).
--- Throws a t'FlakeError' if Nix fails or the program is not in the output.
+-- Throws a t'FlakeError' if Nix fails or the program is not in the output,
+-- and a t'Testbed.Container.Command.EngineError' if the engine cannot run the
+-- container that lists the volume: the program is then not known to be
+-- missing, so it is neither reported as such nor fetched again.
 --
 -- 'Testbed.Container.withGroup' calls this for every container whose image is a
 -- 'Flake'; call it first to pay for the fetch before the tests start.
@@ -372,19 +378,47 @@ fetch p = do
     lastLines k = reverse . take k . reverse . lines
 
 -- | Those of the paths that are in the volume, which a container of
--- 'flakeBase' lists, with the volume read-only and no network
+-- 'flakeBase' lists ('listInVolume')
 inVolume :: [FilePath] -> IO [FilePath]
 inVolume paths = do
   _ <- ensureImage (Registry flakeBase)
+  listInVolume flakeBase paths
+
+-- | Those of the paths that are there in a container of an image, which needs
+-- a shell at @sh@, with 'nixVolume' mounted read-only on @\/nix@ and no
+-- network. A symbolic link is there even if its target is not. The library
+-- lists on 'flakeBase' and nothing else: the image is an argument so that a
+-- test can make the engine fail.
+--
+-- The container runs a shell loop that succeeds whether or not the paths are
+-- there, so that no path in the answer means that none is there. If the
+-- engine or the container fails instead, this throws a
+-- t'Testbed.Container.Command.EngineError' with what was printed on standard
+-- error. @ls@ would not do: it fails too when only some paths are missing,
+-- which is not an error here, so its exit code could not be heeded.
+listInVolume :: String -> [FilePath] -> IO [FilePath]
+listInVolume image paths = do
   m <- nextNumber
   let lister = "tb-" <> runName <> "-" <> show m <> "-fetch"
-  -- ls prints the ones that exist, and complains of the others
-  (_, found, _) <-
-    withNamedContainer lister . engineStatus 120 $
-      ["run", "--rm", "--name", lister, "--label", runLabel <> "=" <> runName]
-        <> ["--network", "none", "--volume", nixVolume <> ":/nix:ro", flakeBase, "ls", "-1d"]
-        <> paths
+      args =
+        ["run", "--rm", "--name", lister, "--label", runLabel <> "=" <> runName]
+          <> ["--network", "none", "--volume", nixVolume <> ":/nix:ro", image]
+          -- the paths are arguments of the script, never part of its text;
+          -- the sh before them is its $0
+          <> ["sh", "-c", script, "sh"]
+          <> paths
+  found <- withNamedContainer lister (engineWithin 120 args)
   return (filter (`elem` paths) (lines found))
+  where
+    script =
+      unlines
+        [ "for path; do",
+          "  # -e follows a symbolic link, so -L finds one whose target is missing",
+          "  if [ -e \"$path\" ] || [ -L \"$path\" ]; then",
+          "    printf '%s\\n' \"$path\"",
+          "  fi",
+          "done"
+        ]
 
 -- | The reference of a flake as Nix in the container sees it, and the
 -- arguments that mount its folder there if it is one of the machine. Every
