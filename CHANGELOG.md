@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
+## [0.3.2] - unreleased
+
+### Added
+- `listInVolume`: which paths are in the volume of Nix.
+
+### Fixed
+- A failure of the container that lists the volume of Nix is thrown as an
+  `EngineError`, with the engine's reason. It was taken for an empty listing:
+  a fetched program was reported as `NoProgram`, and a recorded one was taken
+  as missing and fetched again.
+
 ## [0.3.1] - 2026-12-18
 
 ### Added

@@ -43,8 +43,8 @@ import System.Process (readProcess)
 import Test.Hspec
 import Testbed.Container
 import Testbed.Container.Command (engineChoice, engineEnvironment, engineStatus, findProgram, machineFolders)
-import Testbed.Container.Flake (fetches, realise)
-import Testbed.Container.Image (ensureImage, imageReference)
+import Testbed.Container.Flake (fetches, listInVolume, realise)
+import Testbed.Container.Image (ensureImage, flakeBase, imageReference)
 import Testbed.Container.Run (baseFolder, groupLabel, privateFolder, removeStaleRuns, runFolder, runLabel, withLock)
 
 -- | Redis, pinned by its digest.
@@ -241,6 +241,18 @@ spec = do
               { ready = [LogLine "script" "built here"]
               }
       withGroup built $ \p -> logs p "script" >>= (`shouldContain` "built here")
+
+    engineIt "lists the paths that are in the volume, among others that are not" $ do
+      path <- realise ((testFlake "socat" "bin/socat") {builds = BuildsRefused})
+      let missing = "/nix/store/none/bin/none"
+      listInVolume flakeBase [missing, path, missing <> " too"] `shouldReturn` [path]
+      listInVolume flakeBase [missing] `shouldReturn` []
+
+    engineIt "gives the engine's reason when the volume cannot be listed" $
+      -- no engine takes a capital letter in the name of an image
+      listInVolume "localhost/Testbed-none" ["/nix"] `shouldThrow` \case
+        EngineFailed _ _ _ err -> "lowercase" `isInfixOf` err
+        _ -> False
 
     it "refuses an entry point for a program of a flake" $ do
       let bad = (container "socat" (Flake (testFlake "socat" "bin/socat"))) {entrypoint = Just "/bin/sh"}

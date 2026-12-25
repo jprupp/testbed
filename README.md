@@ -420,6 +420,7 @@ an image that must start as root. `whichEngine` says which engine a run uses.
 | a group is not ready | its logs are on the standard error | give `readyWithin` more seconds |
 | connection refused on a socket | the service made it for its user only | open it to everyone |
 | `UnsafeFolder` | another user made the base folder | remove it or set `TESTBED_CONTAINER_DIR`, `TESTBED_PROCESS_DIR` |
+| `EngineFailed` | the engine failed a command, such as the listing of the volume of Nix | read the reason in it |
 | `FetchFailed` | Nix could not fetch; "local builds are disabled": no cache has it | add a cache, or allow builds |
 | `WrongVersion` | the program is not the expected build | the flake's input changed, or the path is wrong |
 | `SomeSet` | some variables of the programs are set, not all | set all of them, or none |
