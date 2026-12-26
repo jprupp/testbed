@@ -438,7 +438,8 @@ The loop between two commits is `haskell-dev` (from
 Cabal in the Nix development shell. The tests of groups need Podman or Docker;
 the others need only `python3`. Stack, plain Cabal and `nix build` run the suite
 before a release. Format with `haskell-format`, and describe each change in
-[CHANGELOG.md](CHANGELOG.md). See `CLAUDE.md` for the rest.
+[CHANGELOG.md](CHANGELOG.md). See `CLAUDE.md`, and the one of
+[jprupp/haskoin](https://github.com/jprupp/haskoin), for the rest.
 
 ## License
 
