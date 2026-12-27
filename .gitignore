@@ -19,7 +19,5 @@ cabal.project.local~
 
 .stack-work-release/
 
-# The link of nix build
-result
 .haskell-dev/
 # written from package.yaml by hpack, never committed

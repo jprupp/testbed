@@ -17,6 +17,11 @@ and this project adheres to the
   a fetched program was reported as `NoProgram`, and a recorded one was taken
   as missing and fetched again.
 
+### Removed
+
+- `stack.yaml` and `flake.nix`: those of [jprupp/haskoin](https://github.com/jprupp/haskoin)
+  build the package.
+
 ## [0.3.1] - 2026-12-18
 
 ### Added

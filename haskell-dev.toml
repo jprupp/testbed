@@ -2,7 +2,7 @@
 # https://github.com/jprupp/tools: `haskell-dev build`, `test` and `docs`.
 
 # The builder of haskell-dev here: Nix, that is Cabal in the Nix development
-# shell of the flake. Stack runs only before a release.
+# shell of the flake of jprupp/haskoin. Stack runs only before a release.
 builder = "nix"
 
 # Warnings are errors in the build

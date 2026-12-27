@@ -39,8 +39,7 @@ your test suite. This README describes master, which is ahead of Hackage: Docker
 the record of fetched flake programs and the clean-up of fetch containers are in
 master only (see the [changelog](CHANGELOG.md)).
 
-For a Nix flake, build the library in your own package set, as
-[haskoin-store](https://github.com/haskoin/haskoin-store) does: an input
+For a Nix flake, build the library in your own package set, for example: an input
 `testbed` with `flake = false` and `final.callCabal2nix "testbed" testbed { }` in
 the overlay (for 0.2.0, `callHackage "testbed" "0.2.0" { }`).
 
@@ -400,7 +399,7 @@ refused with `UnsafeFolder`.
   own, in a variable or a file, never on a command line; otherwise prefer a socket.
 - **Paths of sockets** are at most 107 bytes; the library says so before it starts.
 - **`stack --nix`** leaves only Nix packages on the `PATH`, so the library looks for
-  the machine's engine in the usual folders. `stack.yaml` needs no change.
+  the machine's engine in the usual folders. Your `stack.yaml` needs no change.
 
 ### Docker
 
@@ -435,11 +434,24 @@ Docker, `docker ps -a --filter label=testbed.run` shows both).
 
 The loop between two commits is `haskell-dev` (from
 [jprupp/tools](https://github.com/jprupp/tools)): `build`, `test` and `docs`, with
-Cabal in the Nix development shell. The tests of groups need Podman or Docker;
-the others need only `python3`. Stack, plain Cabal and `nix build` run the suite
-before a release. Format with `haskell-format`, and describe each change in
+Cabal in a Nix development shell. The tests of groups need Podman or Docker;
+the others need only `python3`. Format with `haskell-format`, and describe each change in
 [CHANGELOG.md](CHANGELOG.md). See `CLAUDE.md`, and the one of
 [jprupp/haskoin](https://github.com/jprupp/haskoin), for the rest.
+
+The `stack.yaml` and the Nix flake that build this package are in
+[jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of the
+project as a submodule, this one in `repos/testbed`. In a clone of it:
+
+```sh
+stack test testbed                                       # build and test with Stack
+nix build '.?submodules=1#testbed'                       # the library
+nix build '.?submodules=1#checks.x86_64-linux.testbed'   # the same, with its tests run in Nix's sandbox
+nix develop '.?submodules=1#testbed'                     # a shell with GHC and the dependencies
+```
+
+Nix sees only files that git knows: `git add -N` a new file before building. The flake names the project's binary
+cache, `https://packages.haskoin.com/nix`; Nix uses it for a user it trusts, or with `--accept-flake-config`.
 
 ## License
 
