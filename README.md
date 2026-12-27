@@ -435,7 +435,7 @@ The loop between two commits is `haskell-dev` (from
 [jprupp/tools](https://github.com/jprupp/tools)): `build`, `test` and `docs`, with
 Cabal in a Nix development shell. The tests of groups need Podman or Docker;
 the others need only `python3`. Format with `haskell-format`, and describe each change in
-[CHANGELOG.md](CHANGELOG.md). See `CLAUDE.md`, and the one of
+[CHANGELOG.md](CHANGELOG.md). See `AGENTS.md`, and the one of
 [jprupp/haskoin](https://github.com/jprupp/haskoin), for the rest.
 
 The `stack.yaml` and the Nix flake that build this package are in
