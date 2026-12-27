@@ -20,8 +20,8 @@
 --
 -- = Why every call has a deadline
 --
--- A test that hangs is worse than one that fails: CI kills it after an hour
--- and says nothing about why. A call to the engine can hang when its storage
+-- A test that hangs is worse than one that fails: someone kills it in the end,
+-- and it says nothing about why. A call to the engine can hang when its storage
 -- is locked by a crashed process, or when a registry does not answer. So
 -- every call here gives up after a deadline, and throws a t'EngineError'
 -- that says what it ran and what the engine printed.

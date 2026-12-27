@@ -19,4 +19,3 @@ particular to this package.
   test in a group of that kind.
 - A test leaves no group behind: check with
   `podman pod ps --filter label=testbed.run` (`docker ps -a --filter label=testbed.run`).
-- CI builds the documentation too, with `stack haddock` on the libraries of the OS.

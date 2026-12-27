@@ -1,6 +1,5 @@
 # testbed
 
-[![CI](https://github.com/jprupp/testbed/actions/workflows/ci.yml/badge.svg)](https://github.com/jprupp/testbed/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jprupp/testbed/blob/master/LICENSE)
 
 External programs for Haskell test suites: a database, a cache, a node, a
