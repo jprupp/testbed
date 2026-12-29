@@ -6,19 +6,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## [0.3.2] - unreleased
+## [0.4.0] - unreleased
+
+A new library under the old name. Nothing of the interface of 0.3 is left: see
+the [README](README.md).
 
 ### Added
-- `listInVolume`: which paths are in the volume of Nix.
+
+- `Program`, and where it comes from: `command`, `nixpkgs`, `nixpkgsAt`, `flake`,
+  `nixFile`, `image`, `containerfile`. A program on the `PATH`, or in a variable that
+  `inVariable` names, runs as an ordinary program. Any other is taken with Podman
+  and runs in a container.
+- `Workspace`, a folder and the servers started in it, with `freePort`, `run` and
+  `start`, and `output`, `stop`, `kill`, `freeze` and `thaw` for a server.
+- The binary caches that a flake names are used.
+- `TESTBED_NO_SKIP`: a program that cannot be had fails the test.
+
+### Changed
+
+- A program that cannot be had skips the test, with the reason, and the test needs
+  no code for it.
+- What a run of the tests leaves behind when it is killed is removed at once, not
+  by the next run.
+- testbed depends on `hspec-core`.
 
 ### Fixed
-- A failure of the container that lists the volume of Nix is thrown as an
-  `EngineError`, with the engine's reason. It was taken for an empty listing:
-  a fetched program was reported as `NoProgram`, and a recorded one was taken
-  as missing and fetched again.
+
+- A port or a name that testbed gives up is free at once. A server that another
+  thread started at that moment could keep it for as long as it ran.
 
 ### Removed
 
+- Docker, groups of containers, endpoints, and the separate ways of plain
+  processes and containers.
+- `TESTBED_ENGINE`, `TESTBED_NO_CONTAINERS`, `TESTBED_PYTHON` and the records in
+  `~/.cache/testbed`. Python is no longer needed.
 - `stack.yaml` and `flake.nix`: those of [jprupp/haskoin](https://github.com/jprupp/haskoin)
   build the package.
 

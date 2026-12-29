@@ -20,4 +20,3 @@ cabal.project.local~
 .stack-work-release/
 
 .haskell-dev/
-# written from package.yaml by hpack, never committed

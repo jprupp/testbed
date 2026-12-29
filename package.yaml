@@ -1,16 +1,14 @@
 name: testbed
-version: 0.3.1
-synopsis: External programs for tests, as plain processes or in containers, reached through Unix sockets
+version: 0.4.0
+synopsis: Run the programs that a test needs, from the PATH or with Podman
 description: |
-  Run the external programs that a test needs, such as a database or a
-  node, for as long as the test does, from any test framework. Tests run
-  inside the Nix build container like every other Nix package, with the
-  programs as plain processes from their paths in the Nix store. On Stack
-  and Cabal builds the same programs run from a Nix environment inside a
-  Podman (or Docker) container. Every run of the tests has its own folder
-  of Unix sockets, so test processes run in parallel without sharing
-  ports; TCP ports on the loopback interface are there when a client needs
-  them. What a dead run left behind is removed by the next.
+  Run the external programs that a test needs: a database, a node, a
+  command-line tool. A program on the PATH runs as it is, which serves Nix
+  and anyone who has it installed. Any other comes from nixpkgs, a flake, a
+  Nix recipe, a container image or a Containerfile, through Podman, with no
+  Nix on the computer. If it cannot be had, Hspec shows the test as pending.
+  Each test has a folder and ports of its own, and nothing is left behind
+  when the tests end, even if they are killed.
 category: Testing
 author: JP Rupp
 maintainer: jprupp@protonmail.ch
@@ -22,14 +20,13 @@ stability: experimental
 extra-source-files:
   - README.md
   - CHANGELOG.md
-  # the flake of the tests of flake programs, which they read
-  - test/flake/flake.nix
-  - test/flake/flake.lock
+  - test/programs/**/*
 
 language: GHC2021
 default-extensions:
   - DuplicateRecordFields
   - LambdaCase
+  - NamedFieldPuns
   - NoFieldSelectors
   - OverloadedRecordDot
 
@@ -49,26 +46,23 @@ dependencies:
 library:
   source-dirs: src
   exposed-modules:
-    - Testbed.Address
     - Testbed
-    - Testbed.Container
-    - Testbed.Container.Command
-    - Testbed.Container.Flake
-    - Testbed.Container.Image
-    - Testbed.Container.Run
-    - Testbed.Process
-    - Testbed.Process.Run
-    - Testbed.Tool
+    # for the tests of testbed: they may change in any release
+    - Testbed.Internal.Fetch
+    - Testbed.Internal.Helper
+    - Testbed.Internal.Ports
+    - Testbed.Internal.System
+    - Testbed.Internal.Workspace
   dependencies:
     - async >= 2.2 && < 2.3
     - bytestring >= 0.11 && < 0.13
     - containers >= 0.6 && < 0.9
-    - cryptohash-sha256 >= 0.11 && < 0.12
     - directory >= 1.3 && < 1.4
     - filepath >= 1.4 && < 1.6
+    - hspec-core >= 2.10 && < 2.12
     - network >= 3.1 && < 3.3
     - process >= 1.6 && < 1.7
-    - stm >= 2.5 && < 2.6
+    - text >= 2.0 && < 2.2
     - unix >= 2.8 && < 2.9
 
 tests:
@@ -86,6 +80,7 @@ tests:
       - directory
       - filepath
       - hspec >= 2.10
+      - hspec-core
       - network
       - process
       - unix

@@ -14,9 +14,6 @@ line-length = 120
 # and warn of an added sleep or clock read in a test
 test-timing = true
 
-# The spec modules that take most of the time of the tests. Each of their
-# groups is run apart, so that the test processes share them evenly: each
-# group is one thing, with groups of containers of its own.
-slow-specs = [
-  "Testbed.Container",
-]
+# The spec module that takes most of the time of the tests. Each of its groups
+# is run apart, so that the test processes share them evenly.
+slow-specs = ["Testbed"]
