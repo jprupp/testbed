@@ -11,6 +11,7 @@ import Data.List (isInfixOf, nub)
 import Network.Socket
 import System.Directory
   ( createDirectory,
+    createDirectoryIfMissing,
     doesPathExist,
     getPermissions,
     listDirectory,
@@ -19,15 +20,17 @@ import System.Directory
   )
 import System.Environment (lookupEnv, setEnv, unsetEnv)
 import System.Exit (ExitCode (..))
+import System.FilePath ((</>))
 import System.IO (hClose)
 import System.IO.Error (isDoesNotExistError)
-import System.Posix.Files (fileOwner, getFileStatus)
+import System.Posix.Files (createSymbolicLink, fileOwner, getFileStatus)
 import System.Posix.Signals (sigKILL, signalProcess)
 import System.Posix.User (getEffectiveUserID)
 import System.Process (CreateProcess (..), StdStream (..), createProcess, getPid, proc, waitForProcess)
 import Test.Hspec
 import Test.Hspec.Core.Spec (ResultStatus (..))
 import Testbed
+import Testbed.Internal.Fetch (Source (..), cacheKey, readCache, recordName)
 import Testbed.Internal.Ports (isFree, leaseNamed, leasePort, release)
 import Testbed.Internal.System (retrying)
 import Testbed.Internal.Workspace (withWorkspaceOf)
@@ -65,6 +68,30 @@ spec = do
       _ <- run w (busybox "true") [] ""
       run w (busybox "no-such-command") [] "" `skips` "its image has no no-such-command"
       run w (absent (image "localhost/no-such-image:1" "sh")) [] "" `skips` "Podman could not get the image"
+  describe "Nix volume cache" $ do
+    it "caches nixpkgs and pinned flakes, and skips local or floating sources" $ do
+      cacheKey (Nixpkgs "valkey") "valkey-server" `shouldSatisfy` (/= Nothing)
+      cacheKey (Flake ("github:NixOS/nixpkgs/" <> anotherNixpkgs <> "#hello")) "hello" `shouldSatisfy` (/= Nothing)
+      cacheKey (Flake ("git+https://example.com/repo?rev=" <> anotherNixpkgs <> "&submodules=1#p")) "p" `shouldSatisfy` (/= Nothing)
+      cacheKey (Flake "https://example.com/a.tar.gz?narHash=sha256-abc=#p") "p" `shouldSatisfy` (/= Nothing)
+      cacheKey (Flake "github:NixOS/nixpkgs/nixos-26.11#hello") "hello" `shouldBe` Nothing
+      cacheKey (Flake "./test/programs/flake#greeter") "greet" `shouldBe` Nothing
+      cacheKey (NixFile "test/programs/recipe/package.nix") "greet" `shouldBe` Nothing
+      cacheKey (Image "busybox:latest") "sh" `shouldBe` Nothing
+    it "reads a recorded path when the key and binary match, including symlinks inside /nix" $ withWorkspace $ \w -> do
+      let mount = folder w
+          key = ["nixpkgs", "pkgs", "hello", "hello"]
+          cacheFile = mount </> "var" </> "testbed-cache" </> recordName key
+      createDirectoryIfMissing True (mount </> "var" </> "testbed-cache")
+      createDirectoryIfMissing True (mount </> "store" </> "aaa-hello" </> "bin")
+      createDirectoryIfMissing True (mount </> "store" </> "bbb-real" </> "bin")
+      writeFile (mount </> "store" </> "bbb-real" </> "bin" </> "hello") "bin"
+      createSymbolicLink "/nix/store/bbb-real/bin/hello" (mount </> "store" </> "aaa-hello" </> "bin" </> "hello")
+      writeFile cacheFile (unlines ("/nix/store/aaa-hello/bin/hello" : key))
+      readCache (Just mount) key `shouldReturn` Just "/nix/store/aaa-hello/bin/hello"
+      readCache (Just mount) ["nixpkgs", "pkgs", "other", "hello"] `shouldReturn` Nothing
+      writeFile cacheFile (unlines ("/nix/store/missing/bin/hello" : key))
+      readCache (Just mount) key `shouldReturn` Nothing
   describe "a program that cannot be had" $ do
     it "skips the test, with the reason" $ withWorkspace $ \w ->
       run w (command "no-such-command") [] ""

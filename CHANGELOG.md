@@ -29,6 +29,11 @@ the [README](README.md).
 - What a run of the tests leaves behind when it is killed is removed at once, not
   by the next run.
 - testbed depends on `hspec-core`.
+- Pinned Nix programs (`nixpkgs`, and `flake` addresses with a full commit,
+  `rev=`, or `narHash=`) record their store path inside the Nix volume so later
+  processes reuse them without starting a Nix container; image checks and volume
+  inspections run at most once per process, concurrent cold fetches of the same
+  program wait for one build, and a failed Nix build is retried once.
 
 ### Fixed
 
