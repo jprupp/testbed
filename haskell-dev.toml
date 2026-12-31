@@ -1,14 +1,5 @@
-# What sets testbed apart for haskell-dev, the development loop of
-# https://github.com/jprupp/tools: `haskell-dev build`, `test` and `docs`.
-
-# The builder of haskell-dev here: Nix, that is Cabal in the Nix development
-# shell of the flake of jprupp/haskoin. Stack runs only before a release.
 builder = "nix"
-
-# Warnings are errors in the build
 werror = true
-
-# and warn of an added sleep or clock read in a test
 test-timing = true
 
 # The spec module that takes most of the time of the tests. Each of its groups

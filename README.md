@@ -210,8 +210,10 @@ keepsItsData w = do
 
 ## Development
 
-The build, the tests and the rules are those of all Haskoin packages: see
-[jprupp/haskoin](https://github.com/jprupp/haskoin). How testbed works inside is
+Follow the [Haskoin development guide](https://github.com/jprupp/haskoin/blob/master/DEVELOPMENT.md).
+In `repos/testbed`, run `haskell-dev test`.
+
+How testbed works inside is
 explained in the modules under `src/Testbed/Internal`. They are no part of the
 interface, and may change in any release.
 
