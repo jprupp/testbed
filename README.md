@@ -42,12 +42,12 @@ main = hspec . around withWorkspace $
 runs in a container. The first time takes about half a minute. Later runs find it
 in a Podman volume.
 
-This version is not on Hackage. In `stack.yaml`, name a commit:
+With Stack, if your snapshot has no `testbed` or an older one, add it to
+`extra-deps` in `stack.yaml`:
 
 ```yaml
 extra-deps:
-  - github: jprupp/testbed
-    commit: COMMIT
+  - testbed-0.4.0
 ```
 
 ## Which program

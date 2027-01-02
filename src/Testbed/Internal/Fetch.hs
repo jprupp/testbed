@@ -367,12 +367,12 @@ capture workspace reason command = do
 nixImage :: String
 nixImage =
   concat
-    [ "docker.io/nixos/nix:2.36.0@sha256:",
+    [ "docker.io/nixos/nix:2.36.1@sha256:",
       nixDigest
     ]
 
 nixDigest :: String
-nixDigest = "746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470"
+nixDigest = "c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90"
 
 -- | Where Nix in a container keeps its files, for all projects of the user.
 nixVolume :: String
@@ -394,8 +394,8 @@ packages :: String
 packages =
   concat
     [ "(import (fetchTarball { url = \"https://github.com/NixOS/nixpkgs/archive/",
-      "6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957.tar.gz\"; ",
-      "sha256 = \"sha256-HyxoX4B6qSi9OVwY6Pu7vbnonVWqjkEUvfUGelIZ3W8=\"; }) {})"
+      "02a9f7a576edafdffba565cbfd9fabf5996e88f6.tar.gz\"; ",
+      "sha256 = \"sha256-uL+VwtefSFGHFkQv2/jqwzHQB7WsnK2KZAVAA5dggV8=\"; }) {})"
     ]
 
 -- | A package may have several outputs, of which one has the command, whose

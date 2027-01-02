@@ -74,13 +74,13 @@ tests:
       - hspec-discover
     dependencies:
       - testbed
-      - async
-      - bytestring
-      - containers
-      - directory
-      - filepath
-      - hspec >= 2.10
-      - hspec-core
-      - network
-      - process
-      - unix
+      - async >= 2.2 && < 2.3
+      - bytestring >= 0.11 && < 0.13
+      - containers >= 0.6 && < 0.9
+      - directory >= 1.3 && < 1.4
+      - filepath >= 1.4 && < 1.6
+      - hspec >= 2.10 && < 2.12
+      - hspec-core >= 2.10 && < 2.12
+      - network >= 3.1 && < 3.3
+      - process >= 1.6 && < 1.7
+      - unix >= 2.8 && < 2.9

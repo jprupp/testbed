@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to the
 [Haskell Package Versioning Policy](https://pvp.haskell.org/).
 
-## [0.4.0] - unreleased
+## [0.4.0] - 2026-12-31
 
 A new library under the old name. Nothing of the interface of 0.3 is left: see
 the [README](README.md).
